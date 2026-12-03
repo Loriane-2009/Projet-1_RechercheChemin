@@ -1,0 +1,19 @@
+# Dépendances
+node_modules/
+
+# Build Vite
+dist/
+
+# Logs
+*.log
+
+# Variables d'environnement
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# VS Code (réglages perso)
+.vscode/*
+!.vscode/extensions.json
