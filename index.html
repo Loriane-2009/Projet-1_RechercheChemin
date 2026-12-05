@@ -8,11 +8,17 @@
       * { margin: 0; padding: 0; }
       body { width: 100vw; height: 100vh; background: #eeeeee; }
       canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      #toggle-flow {
+        position: fixed; top: 1rem; right: 1rem;
+        padding: 0.5rem 0.8rem; border: none; border-radius: 0.3rem;
+        background: tomato; color: white; font-weight: bold; cursor: pointer;
+      }
     </style>
     <script src="lib/mainloop.min.js"></script>
     <script type="module" src="index.js"></script>
   </head>
   <body>
     <canvas></canvas>
+    <button id="toggle-flow" type="button">Afficher les flèches</button>
   </body>
 </html>

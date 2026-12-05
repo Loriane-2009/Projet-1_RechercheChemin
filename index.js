@@ -3,6 +3,7 @@ import GridLayout from './class/GridLayout.js';
 import Circle from './class/Circle.js';
 import TerrainRenderer from './class/TerrainRenderer.js';
 import DestinationRenderer from './class/DestinationRenderer.js';
+import FlowRenderer from './class/FlowRenderer.js';
 import PointerController from './class/PointerController.js';
 import PathFollower from './class/PathFollower.js';
 import Tweens from './class/Tweens.js';
@@ -80,6 +81,14 @@ new PointerController({canvas, layout, automaton, onCellSelected: selectDestinat
 // Rendu
 const terrainRenderer = new TerrainRenderer({automaton, layout});
 const destinationRenderer = new DestinationRenderer({layout});
+const flowRenderer = new FlowRenderer({automaton, layout});
+
+// Personnalisation : bouton pour afficher / masquer les flèches du flot
+const toggleFlowButton = document.querySelector('#toggle-flow');
+toggleFlowButton.addEventListener('click', () => {
+  flowRenderer.toggle();
+  toggleFlowButton.textContent = flowRenderer.isVisible ? 'Masquer les flèches' : 'Afficher les flèches';
+});
 
 // Boucle
 function update(dt) {
@@ -90,6 +99,7 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   terrainRenderer.draw(ctx);
   destinationRenderer.draw(ctx, destination, isDestinationReachable);
+  flowRenderer.draw(ctx);
   circle.draw(ctx);
 }
 
