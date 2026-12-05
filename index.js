@@ -4,6 +4,8 @@ import Circle from './class/Circle.js';
 import TerrainRenderer from './class/TerrainRenderer.js';
 import DestinationRenderer from './class/DestinationRenderer.js';
 import PointerController from './class/PointerController.js';
+import PathFollower from './class/PathFollower.js';
+import Tweens from './class/Tweens.js';
 
 // Canvas
 const canvas = document.querySelector('canvas');
@@ -44,17 +46,32 @@ const circle = new Circle({
   color: 'tomato',
 });
 
+// Animation du déplacement
+const tweens = new Tweens();
+const pathFollower = new PathFollower({
+  circle,
+  automaton,
+  layout,
+  tweens,
+  speed: 0.2,   // pixels par milliseconde
+});
+
 // Destination choisie par l'utilisateur
 let destination = null;
 let isDestinationReachable = false;
 
 function selectDestination(cell) {
+  // Pendant le trajet, les nouvelles demandes sont ignorées
+  if (pathFollower.isMoving) return;
+
   destination = cell;
   automaton.flowFieldTo(cell.row, cell.col);
 
   const isOnDestination = circle.cell.row === cell.row && circle.cell.col === cell.col;
   // Si la case du cercle vaut false (et qu'il n'est pas déjà arrivé), aucun chemin n'existe
   isDestinationReachable = isOnDestination || automaton.getNextCell(circle.cell) !== false;
+
+  if (isDestinationReachable && !isOnDestination) pathFollower.start();
 }
 
 // Interactions
@@ -66,7 +83,7 @@ const destinationRenderer = new DestinationRenderer({layout});
 
 // Boucle
 function update(dt) {
-  // plus tard : tweens.update(dt)
+  tweens.update(dt);
 }
 
 function draw() {
@@ -77,6 +94,7 @@ function draw() {
 }
 
 MainLoop
+  .setSimulationTimestep(1000 / 60)
   .setUpdate(update)
   .setDraw(draw)
   .start();
