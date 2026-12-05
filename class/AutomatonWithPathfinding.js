@@ -1,5 +1,11 @@
 import Automaton from "./Automaton.js";
 
+// Voisinage de Moore : directions droites d'abord, puis diagonales
+const DIRECTIONS = [
+  [-1, 0], [1, 0], [0, -1], [0, 1],
+  [-1, -1], [-1, 1], [1, -1], [1, 1],
+];
+
 // Automate + recherche de chemin (parcours en largeur depuis la destination)
 export default class AutomatonWithPathfinding extends Automaton {
 
@@ -18,18 +24,14 @@ export default class AutomatonWithPathfinding extends Automaton {
   // (on ne coupe pas le coin d'un mur).
   getWalkableNeighbors({row, col}) {
     const neighbors = [];
-    for (let dRow = -1; dRow <= 1; dRow++) {
-      for (let dCol = -1; dCol <= 1; dCol++) {
-        if (dRow === 0 && dCol === 0) continue;
+    for (const [dRow, dCol] of DIRECTIONS) {
+      const next = {row: row + dRow, col: col + dCol};
+      if (!this.isWalkable(next)) continue;
 
-        const next = {row: row + dRow, col: col + dCol};
-        if (!this.isWalkable(next)) continue;
+      const isDiagonal = dRow !== 0 && dCol !== 0;
+      if (isDiagonal && !this.canCutCorner({row, col}, dRow, dCol)) continue;
 
-        const isDiagonal = dRow !== 0 && dCol !== 0;
-        if (isDiagonal && !this.canCutCorner({row, col}, dRow, dCol)) continue;
-
-        neighbors.push(next);
-      }
+      neighbors.push(next);
     }
     return neighbors;
   }
