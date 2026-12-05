@@ -17,6 +17,10 @@ export default class Automaton {
     });
   }
 
+  isInside(row, col) {
+    return this.matrix.isValidIndex(row, col);
+  }
+
   isAlive(row, col) {
     return this.matrix.get(row, col) === 1;
   }
