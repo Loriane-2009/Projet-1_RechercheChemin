@@ -1,4 +1,5 @@
 import Automaton from "./Automaton.js";
+import { randomInt } from "../lib/math.js";
 
 // Voisinage de Moore : directions droites d'abord, puis diagonales
 const DIRECTIONS = [
@@ -78,19 +79,49 @@ export default class AutomatonWithPathfinding extends Automaton {
     return this.flowMap[row][col];
   }
 
-  getWalkableCells() {
-    const cells = [];
-    this.matrix.forEach((row, col) => {
-      if (this.isWalkable({row, col})) cells.push({row, col});
-    });
-    return cells;
+  // --- Grottes ---
+
+  // Case libre au hasard dans la plus grande grotte, ou null s'il n'y a aucun sol
+  getRandomCellInLargestCave() {
+    const cave = this.getLargestCave();
+    if (cave.length === 0) return null;
+    return cave[randomInt(0, cave.length - 1)];
   }
 
-  // Case libre au hasard, ou null s'il n'y en a aucune
-  getRandomWalkableCell() {
-    const cells = this.getWalkableCells();
-    if (cells.length === 0) return null;
-    return cells[Math.floor(Math.random() * cells.length)];
+  getLargestCave() {
+    const visited = new Set();
+    let largestCave = [];
+
+    this.matrix.forEach((row, col) => {
+      const cell = {row, col};
+      if (!this.isWalkable(cell) || visited.has(this.cellKey(cell))) return;
+
+      const cave = this.getCave(cell, visited);
+      if (cave.length > largestCave.length) largestCave = cave;
+    });
+    return largestCave;
+  }
+
+  // Une grotte : cases libres atteignables depuis startCell (parcours en largeur)
+  getCave(startCell, visited) {
+    const cave = [];
+    const frontier = [startCell];
+    visited.add(this.cellKey(startCell));
+
+    while (frontier.length > 0) {
+      const cell = frontier.shift();
+      cave.push(cell);
+      this.getWalkableNeighbors(cell).forEach(next => {
+        if (visited.has(this.cellKey(next))) return;
+        visited.add(this.cellKey(next));
+        frontier.push(next);
+      });
+    }
+    return cave;
+  }
+
+  cellKey({row, col}) {
+    return `${row},${col}`;
   }
 
 }

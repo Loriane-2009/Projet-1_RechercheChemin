@@ -27,12 +27,13 @@ function createTerrain() {
   return terrain;
 }
 
-// On régénère tant qu'il n'existe aucune case libre
+// Le cercle démarre dans la plus grande grotte.
+// On régénère le terrain tant qu'il n'existe aucune case libre.
 let automaton = createTerrain();
-let startCell = automaton.getRandomWalkableCell();
+let startCell = automaton.getRandomCellInLargestCave();
 while (startCell === null) {
   automaton = createTerrain();
-  startCell = automaton.getRandomWalkableCell();
+  startCell = automaton.getRandomCellInLargestCave();
 }
 
 // Cercle : au centre d'une case libre, rayon qui tient dans la case
