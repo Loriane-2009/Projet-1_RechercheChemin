@@ -1,4 +1,5 @@
-// Animation : fait suivre le flot au cercle, case par case, avec une tween par segment
+// Trajet du cercle : choix de la destination, puis déplacement case par case
+// le long du flot, avec une tween par segment
 export default class PathFollower {
 
   constructor({circle, automaton, layout, tweens, speed}) {
@@ -7,12 +8,30 @@ export default class PathFollower {
     this.layout = layout;
     this.tweens = tweens;
     this.speed = speed;          // en pixels par milliseconde
+
     this.isMoving = false;
+    this.departureCell = {...circle.cell};
+    this.destination = null;
+    this.isDestinationReachable = false;
   }
 
-  start() {
+  // Demande au cercle d'aller vers une case (ignorée pendant un trajet)
+  goTo(cell) {
     if (this.isMoving) return;
-    this.moveToNextCell();
+
+    this.departureCell = {...this.circle.cell};
+    this.destination = cell;
+    this.automaton.flowFieldTo(cell.row, cell.col);
+
+    // Si la case du cercle vaut false (et qu'il n'est pas déjà arrivé), aucun chemin n'existe
+    const isOnDestination = this.isCircleOn(cell);
+    this.isDestinationReachable = isOnDestination || this.automaton.getNextCell(this.circle.cell) !== false;
+
+    if (this.isDestinationReachable && !isOnDestination) this.moveToNextCell();
+  }
+
+  isCircleOn({row, col}) {
+    return this.circle.cell.row === row && this.circle.cell.col === col;
   }
 
   moveToNextCell() {
