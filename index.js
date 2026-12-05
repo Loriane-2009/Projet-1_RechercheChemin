@@ -1,5 +1,6 @@
 import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 import GridLayout from './class/GridLayout.js';
+import Circle from './class/Circle.js';
 import TerrainRenderer from './class/TerrainRenderer.js';
 import DestinationRenderer from './class/DestinationRenderer.js';
 
@@ -13,18 +14,37 @@ canvas.height = canvas.clientHeight;
 const layout = new GridLayout({width: canvas.width, height: canvas.height, cellSize: 32});
 
 // Terrain : B678/S345678, 8 générations, calculées une seule fois
-const automaton = new AutomatonWithPathfinding({
-  rows: layout.rows,
-  cols: layout.cols,
-  birth: [6, 7, 8],
-  survival: [3, 4, 5, 6, 7, 8],
+function createTerrain() {
+  const terrain = new AutomatonWithPathfinding({
+    rows: layout.rows,
+    cols: layout.cols,
+    birth: [6, 7, 8],
+    survival: [3, 4, 5, 6, 7, 8],
+  });
+  terrain.randomize(0.55);
+  terrain.evolve(8);
+  return terrain;
+}
+
+// On régénère tant qu'il n'existe aucune case libre
+let automaton = createTerrain();
+let startCell = automaton.getRandomWalkableCell();
+while (startCell === null) {
+  automaton = createTerrain();
+  startCell = automaton.getRandomWalkableCell();
+}
+
+// Cercle : au centre d'une case libre, rayon qui tient dans la case
+const circle = new Circle({
+  position: layout.cellToCenter(startCell),
+  cell: startCell,
+  radius: layout.cellSize * 0.35,
+  color: 'tomato',
 });
-automaton.randomize(0.55);
-automaton.evolve(8);
 
 // Test temporaire : destination au hasard (remplacée par le clic à l'étape 4)
 const destination = automaton.getRandomWalkableCell();
-if (destination) automaton.flowFieldTo(destination.row, destination.col);
+automaton.flowFieldTo(destination.row, destination.col);
 
 // Rendu
 const terrainRenderer = new TerrainRenderer({automaton, layout});
@@ -39,6 +59,7 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   terrainRenderer.draw(ctx);
   destinationRenderer.draw(ctx, destination);
+  circle.draw(ctx);
 }
 
 MainLoop
