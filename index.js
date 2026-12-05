@@ -3,6 +3,7 @@ import GridLayout from './class/GridLayout.js';
 import Circle from './class/Circle.js';
 import TerrainRenderer from './class/TerrainRenderer.js';
 import DestinationRenderer from './class/DestinationRenderer.js';
+import PointerController from './class/PointerController.js';
 
 // Canvas
 const canvas = document.querySelector('canvas');
@@ -42,9 +43,21 @@ const circle = new Circle({
   color: 'tomato',
 });
 
-// Test temporaire : destination au hasard (remplacée par le clic à l'étape 4)
-const destination = automaton.getRandomWalkableCell();
-automaton.flowFieldTo(destination.row, destination.col);
+// Destination choisie par l'utilisateur
+let destination = null;
+let isDestinationReachable = false;
+
+function selectDestination(cell) {
+  destination = cell;
+  automaton.flowFieldTo(cell.row, cell.col);
+
+  const isOnDestination = circle.cell.row === cell.row && circle.cell.col === cell.col;
+  // Si la case du cercle vaut false (et qu'il n'est pas déjà arrivé), aucun chemin n'existe
+  isDestinationReachable = isOnDestination || automaton.getNextCell(circle.cell) !== false;
+}
+
+// Interactions
+new PointerController({canvas, layout, automaton, onCellSelected: selectDestination});
 
 // Rendu
 const terrainRenderer = new TerrainRenderer({automaton, layout});
@@ -58,7 +71,7 @@ function update(dt) {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   terrainRenderer.draw(ctx);
-  destinationRenderer.draw(ctx, destination);
+  destinationRenderer.draw(ctx, destination, isDestinationReachable);
   circle.draw(ctx);
 }
 
