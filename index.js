@@ -2,6 +2,7 @@ import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 import GridLayout from './class/GridLayout.js';
 import Circle from './class/Circle.js';
 import TerrainRenderer from './class/TerrainRenderer.js';
+import StartRenderer from './class/StartRenderer.js';
 import DestinationRenderer from './class/DestinationRenderer.js';
 import FlowRenderer from './class/FlowRenderer.js';
 import PointerController from './class/PointerController.js';
@@ -57,6 +58,9 @@ const pathFollower = new PathFollower({
   speed: 0.2,   // pixels par milliseconde
 });
 
+// Case de départ du trajet en cours (au début : là où le cercle est apparu)
+let departureCell = startCell;
+
 // Destination choisie par l'utilisateur
 let destination = null;
 let isDestinationReachable = false;
@@ -65,6 +69,7 @@ function selectDestination(cell) {
   // Pendant le trajet, les nouvelles demandes sont ignorées
   if (pathFollower.isMoving) return;
 
+  departureCell = {...circle.cell};
   destination = cell;
   automaton.flowFieldTo(cell.row, cell.col);
 
@@ -80,6 +85,7 @@ new PointerController({canvas, layout, automaton, onCellSelected: selectDestinat
 
 // Rendu
 const terrainRenderer = new TerrainRenderer({automaton, layout});
+const startRenderer = new StartRenderer({layout});
 const destinationRenderer = new DestinationRenderer({layout});
 const flowRenderer = new FlowRenderer({automaton, layout});
 
@@ -98,6 +104,7 @@ function update(dt) {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   terrainRenderer.draw(ctx);
+  startRenderer.draw(ctx, departureCell);
   destinationRenderer.draw(ctx, destination, isDestinationReachable);
   flowRenderer.draw(ctx);
   circle.draw(ctx);
