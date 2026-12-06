@@ -7,10 +7,12 @@ export default class PointerController {
     this.automaton = automaton;
     this.onCellSelected = onCellSelected;
 
+    // pointerdown : un seul événement pour la souris, le doigt et le stylet
     this.canvas.addEventListener('pointerdown', (event) => this.handlePointerDown(event));
   }
 
   handlePointerDown(event) {
+    // clientX/Y sont relatifs à la fenêtre : on retire la position du canvas
     const rect = this.canvas.getBoundingClientRect();
     const cell = this.layout.positionToCell({
       x: event.clientX - rect.left,

@@ -1,33 +1,41 @@
 import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 import GridLayout from './class/GridLayout.js';
 import Circle from './class/Circle.js';
+import Tweens from './class/Tweens.js';
+import PathFollower from './class/PathFollower.js';
+import PointerController from './class/PointerController.js';
 import TerrainRenderer from './class/TerrainRenderer.js';
 import StartRenderer from './class/StartRenderer.js';
 import DestinationRenderer from './class/DestinationRenderer.js';
 import FlowRenderer from './class/FlowRenderer.js';
-import PointerController from './class/PointerController.js';
-import PathFollower from './class/PathFollower.js';
-import Tweens from './class/Tweens.js';
 
-// Canvas
+// --- Réglages ---
+const CELL_SIZE = 32;                     // taille d'une case en pixels
+const ALIVE_PROBABILITY = 0.55;           // proportion de sol au départ
+const BIRTH_RULE = [6, 7, 8];             // règle B678
+const SURVIVAL_RULE = [3, 4, 5, 6, 7, 8]; // règle S345678
+const GENERATIONS = 8;
+const CIRCLE_RADIUS_RATIO = 0.35;         // rayon du cercle / taille d'une case
+const CIRCLE_SPEED = 0.2;                 // pixels par milliseconde
+
+// --- Canvas et grille ---
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 canvas.width = canvas.clientWidth;
 canvas.height = canvas.clientHeight;
 
-// Grille
-const layout = new GridLayout({width: canvas.width, height: canvas.height, cellSize: 32});
+const layout = new GridLayout({width: canvas.width, height: canvas.height, cellSize: CELL_SIZE});
 
-// Terrain : B678/S345678, 8 générations, calculées une seule fois
+// --- Terrain (calculé une seule fois) ---
 function createTerrain() {
   const terrain = new AutomatonWithPathfinding({
     rows: layout.rows,
     cols: layout.cols,
-    birth: [6, 7, 8],
-    survival: [3, 4, 5, 6, 7, 8],
+    birth: BIRTH_RULE,
+    survival: SURVIVAL_RULE,
   });
-  terrain.randomize(0.55);
-  terrain.evolve(8);
+  terrain.randomize(ALIVE_PROBABILITY);
+  terrain.evolve(GENERATIONS);
   return terrain;
 }
 
@@ -40,50 +48,27 @@ while (startCell === null) {
   startCell = automaton.getRandomCellInLargestCave();
 }
 
-// Cercle : au centre d'une case libre, rayon qui tient dans la case
+// --- Cercle et trajet ---
 const circle = new Circle({
   position: layout.cellToCenter(startCell),
   cell: startCell,
-  radius: layout.cellSize * 0.35,
+  radius: CELL_SIZE * CIRCLE_RADIUS_RATIO,
   color: 'tomato',
 });
 
-// Animation du déplacement
 const tweens = new Tweens();
-const pathFollower = new PathFollower({
-  circle,
-  automaton,
+const pathFollower = new PathFollower({circle, automaton, layout, tweens, speed: CIRCLE_SPEED});
+
+// --- Interactions ---
+// Le contrôleur ne fait que signaler la case touchée : c'est PathFollower qui décide quoi en faire
+new PointerController({
+  canvas,
   layout,
-  tweens,
-  speed: 0.2,   // pixels par milliseconde
+  automaton,
+  onCellSelected: (cell) => pathFollower.goTo(cell),
 });
 
-// Case de départ du trajet en cours (au début : là où le cercle est apparu)
-let departureCell = startCell;
-
-// Destination choisie par l'utilisateur
-let destination = null;
-let isDestinationReachable = false;
-
-function selectDestination(cell) {
-  // Pendant le trajet, les nouvelles demandes sont ignorées
-  if (pathFollower.isMoving) return;
-
-  departureCell = {...circle.cell};
-  destination = cell;
-  automaton.flowFieldTo(cell.row, cell.col);
-
-  const isOnDestination = circle.cell.row === cell.row && circle.cell.col === cell.col;
-  // Si la case du cercle vaut false (et qu'il n'est pas déjà arrivé), aucun chemin n'existe
-  isDestinationReachable = isOnDestination || automaton.getNextCell(circle.cell) !== false;
-
-  if (isDestinationReachable && !isOnDestination) pathFollower.start();
-}
-
-// Interactions
-new PointerController({canvas, layout, automaton, onCellSelected: selectDestination});
-
-// Rendu
+// --- Rendu ---
 const terrainRenderer = new TerrainRenderer({automaton, layout});
 const startRenderer = new StartRenderer({layout});
 const destinationRenderer = new DestinationRenderer({layout});
@@ -96,7 +81,8 @@ toggleFlowButton.addEventListener('click', () => {
   toggleFlowButton.textContent = flowRenderer.isVisible ? 'Masquer les flèches' : 'Afficher les flèches';
 });
 
-// Boucle
+// --- Boucle ---
+// update : logique (tweens) à pas fixe ; draw : uniquement le dessin
 function update(dt) {
   tweens.update(dt);
 }
@@ -104,8 +90,8 @@ function update(dt) {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   terrainRenderer.draw(ctx);
-  startRenderer.draw(ctx, departureCell);
-  destinationRenderer.draw(ctx, destination, isDestinationReachable);
+  startRenderer.draw(ctx, pathFollower.departureCell);
+  destinationRenderer.draw(ctx, pathFollower.destination, pathFollower.isDestinationReachable);
   flowRenderer.draw(ctx);
   circle.draw(ctx);
 }

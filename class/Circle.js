@@ -3,7 +3,7 @@ import Vector2D from './Vector2D.js';
 export default class Circle {
 
   constructor({position, cell, radius, color}) {
-    if (!Vector2D.isVector2D(position)) throw new TypeError('Position must be a Vector2D instance');
+    if (!Vector2D.isVector2D(position)) throw new TypeError('La position doit être une instance de Vector2D');
 
     this.position = position;   // position en pixels (centre du cercle)
     this.cell = cell;           // case occupée : { row, col }

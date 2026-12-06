@@ -27,7 +27,7 @@ export default class GridLayout {
     return this.cellToTopLeft({row, col}).add(new Vector2D({x: half, y: half}));
   }
 
-  // Case qui contient un point du canvas
+  // Case qui contient un point du canvas (peut être hors grille : vérifié ensuite par automaton.isWalkable)
   positionToCell({x, y}) {
     return {
       row: Math.floor((y - this.offsetY) / this.cellSize),
