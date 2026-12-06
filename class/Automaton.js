@@ -35,6 +35,8 @@ export default class Automaton {
     return neighbors.filter(([row, col]) => this.isAlive(row, col)).length;
   }
 
+  // On calcule d'abord toutes les cases à changer, puis on les change :
+  // sinon les cases déjà modifiées fausseraient le comptage des suivantes
   applyRule() {
     const toSwitch = [];
     this.matrix.forEach((row, col) => {

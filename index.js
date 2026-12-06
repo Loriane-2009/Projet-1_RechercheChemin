@@ -60,6 +60,7 @@ const tweens = new Tweens();
 const pathFollower = new PathFollower({circle, automaton, layout, tweens, speed: CIRCLE_SPEED});
 
 // --- Interactions ---
+// Le contrôleur ne fait que signaler la case touchée : c'est PathFollower qui décide quoi en faire
 new PointerController({
   canvas,
   layout,
@@ -81,6 +82,7 @@ toggleFlowButton.addEventListener('click', () => {
 });
 
 // --- Boucle ---
+// update : logique (tweens) à pas fixe ; draw : uniquement le dessin
 function update(dt) {
   tweens.update(dt);
 }

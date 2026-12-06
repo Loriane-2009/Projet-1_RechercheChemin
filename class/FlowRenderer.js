@@ -30,6 +30,7 @@ export default class FlowRenderer {
       const next = this.automaton.getNextCell({row, col});
       if (next === false) return;
 
+      // L'écart entre la case et la suivante donne la direction, ex. (1, 1) → ↘
       const arrow = ARROWS[`${next.row - row},${next.col - col}`];
       const {x, y} = this.layout.cellToCenter({row, col});
       ctx.fillText(arrow, x, y);

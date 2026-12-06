@@ -1,7 +1,9 @@
 import Automaton from "./Automaton.js";
 import { randomInt } from "../lib/math.js";
 
-// Voisinage de Moore : directions droites d'abord, puis diagonales
+// Voisinage de Moore : directions droites d'abord, puis diagonales.
+// Le BFS minimise le nombre de pas (une diagonale = 1 pas) : à égalité, il garde
+// le premier chemin trouvé. Mettre les directions droites d'abord évite les zigzags.
 const DIRECTIONS = [
   [-1, 0], [1, 0], [0, -1], [0, 1],
   [-1, -1], [-1, 1], [1, -1], [1, 1],
@@ -42,6 +44,9 @@ export default class AutomatonWithPathfinding extends Automaton {
   }
 
   // --- Code BFS fourni dans le sujet ---
+  // Parcours en largeur qui part de la DESTINATION et s'étend vague par vague.
+  // flowMap[case] = la case depuis laquelle on l'a atteinte = son prochain pas vers la destination.
+  // Une case jamais atteinte reste à false : aucun chemin.
 
   initFlowMap() {
     this.flowMap = [];
@@ -69,7 +74,7 @@ export default class AutomatonWithPathfinding extends Automaton {
         }
       });
     }
-    this.flowMap[row][col] = false;
+    this.flowMap[row][col] = false;   // destination : plus de case suivante
   }
 
   // --- Fin du code fourni ---
@@ -89,6 +94,7 @@ export default class AutomatonWithPathfinding extends Automaton {
   }
 
   getLargestCave() {
+    // visited est partagé : chaque grotte n'est parcourue qu'une seule fois
     const visited = new Set();
     let largestCave = [];
 
@@ -120,6 +126,7 @@ export default class AutomatonWithPathfinding extends Automaton {
     return cave;
   }
 
+  // Un Set compare les objets par référence : on passe par un texte "row,col"
   cellKey({row, col}) {
     return `${row},${col}`;
   }

@@ -19,7 +19,7 @@ export default class PathFollower {
   goTo(cell) {
     if (this.isMoving) return;
 
-    this.departureCell = {...this.circle.cell};
+    this.departureCell = {...this.circle.cell};   // copie, pour ne pas partager l'objet
     this.destination = cell;
     this.automaton.flowFieldTo(cell.row, cell.col);
 
@@ -44,6 +44,7 @@ export default class PathFollower {
     }
 
     this.isMoving = true;
+    // start est cloné et ne doit plus bouger pendant la tween
     const start = this.circle.position.clone();
     const end = this.layout.cellToCenter(next);
 
@@ -53,8 +54,10 @@ export default class PathFollower {
       dur: this.distance(start, end) / this.speed,   // les diagonales durent plus longtemps
       ease: 'linear',
       animate: (progress) => {
+        // lerp modifie le vecteur : on clone start pour garder le point de départ intact
         this.circle.position = start.clone().lerp(end, progress);
       },
+      // Segment terminé : on met à jour la case puis on enchaîne le suivant (une seule tween à la fois)
       onComplete: () => {
         this.circle.cell = next;
         this.moveToNextCell();
